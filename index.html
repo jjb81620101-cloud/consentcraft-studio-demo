@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConsentCraft Studio — Interactive Live Demo ($9 Offline Cookie Banner &amp; Legal Page Builder)</title>
+  <meta name="description" content="Try ConsentCraft Studio live: offline GDPR/CCPA cookie banner customizer with Google Consent Mode v2 + static Privacy Policy &amp; Terms of Service builder. Replace $15-$39/mo SaaS for $9 one-time." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --panel-2: #181f2e;
+      --border: #252f45;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+    .cta-bar {
+      background: linear-gradient(90deg, #4f46e5, #059669);
+      color: #fff;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+      min-height: 42px;
+      z-index: 30;
+      position: relative;
+    }
+    .cta-btn {
+      background: #fff;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      transition: transform 0.12s;
+      white-space: nowrap;
+    }
+    .cta-btn:hover { transform: scale(1.03); }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      height: calc(100vh - 42px);
+      width: 100vw;
+    }
+
+    header.topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .brand-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-tab:hover { color: var(--text); }
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #212a3d; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-emerald { background: #059669; border-color: #059669; color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      height: calc(100vh - 94px);
+      overflow: hidden;
+    }
+
+    aside.sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; font-weight: 600; color: #cbd5e1; }
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="url"],
+    .field input[type="date"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 9px;
+      outline: none;
+    }
+    .field textarea { resize: vertical; min-height: 58px; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .theme-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .theme-chip.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.12); }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
+    .color-row { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 4px 7px; }
+    .color-row input[type="color"] { width: 22px; height: 22px; border: none; background: transparent; padding: 0; cursor: pointer; }
+    .color-row span { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+    .toggle-info { display: flex; flex-direction: column; gap: 1px; }
+    .toggle-info strong { font-size: 12px; font-weight: 600; }
+    .toggle-info span { font-size: 11px; color: var(--muted); }
+    .switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #334155; border-radius: 999px; cursor: pointer; transition: 0.18s; }
+    .slider::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.18s; }
+    .switch input:checked + .slider { background: var(--emerald); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stack-chip { border: 1px solid var(--border); background: var(--bg); color: var(--muted); padding: 5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .stack-chip.active { background: rgba(99, 102, 241, 0.18); border-color: var(--accent); color: #e0e7ff; }
+
+    main.stage-area { display: flex; flex-direction: column; background: #080b10; overflow: hidden; }
+    .stage-toolbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pill-group { display: flex; align-items: center; gap: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .pill-btn { border: none; background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .pill-btn.active { background: var(--panel-2); color: var(--text); }
+
+    .preview-wrapper { flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px); background-size: 20px 20px; }
+    .browser-frame { width: 100%; max-width: 980px; height: 500px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); flex-shrink: 0; }
+    .browser-frame.mobile { max-width: 390px; height: 580px; }
+    .browser-chrome { height: 34px; background: #171d2b; border-bottom: 1px solid #263046; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0; }
+    .traffic-dots { display: flex; gap: 6px; }
+    .traffic-dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .url-bar { background: #0d111a; border: 1px solid #252f45; color: #94a3b8; border-radius: 6px; padding: 3px 14px; font-size: 11px; }
+
+    .sim-site { flex: 1; position: relative; overflow: hidden; background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; }
+    .sim-site.dark-host { background: #0f172a; color: #f8fafc; }
+    .sim-nav { padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(148, 163, 184, 0.2); font-weight: 700; }
+    .sim-nav-links { display: flex; gap: 16px; font-size: 12px; opacity: 0.7; font-weight: 500; }
+    .sim-hero { padding: 34px 28px; max-width: 620px; margin: 0 auto; text-align: center; }
+    .sim-hero-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(99, 102, 241, 0.14); color: #6366f1; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+    .sim-hero h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+    .sim-hero p { margin: 0 0 16px; opacity: 0.72; font-size: 13px; line-height: 1.5; }
+    .sim-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 28px; opacity: 0.45; }
+    .browser-frame.mobile .sim-cards { grid-template-columns: 1fr; }
+    .sim-card-skel { height: 80px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(148, 163, 184, 0.1); }
+
+    .inspector-bar { width: 100%; max-width: 980px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex-shrink: 0; }
+    .gcm-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .gcm-pill { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); }
+    .gcm-pill.granted { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+    .gcm-pill.denied { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+
+    .code-panel { width: 100%; max-width: 980px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0; position: relative; }
+    .code-panel-head { padding: 8px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .code-pre { margin: 0; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.5; color: #94a3b8; background: #090d14; white-space: pre-wrap; user-select: none; }
+
+    .legal-sheet { width: 100%; max-width: 820px; background: #ffffff; color: #1e293b; border-radius: 12px; padding: 34px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); line-height: 1.65; font-size: 14px; }
+    .legal-sheet h1 { margin: 0 0 6px; font-size: 26px; color: #0f172a; }
+    .legal-meta { color: #64748b; font-size: 12.5px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .legal-sheet h2 { margin: 22px 0 8px; font-size: 17px; color: #0f172a; }
+    .legal-sheet p { margin: 0 0 10px; }
+    .legal-sheet ul { margin: 6px 0 14px 20px; padding: 0; }
+    .legal-sheet li { margin-bottom: 5px; }
+
+    .cc-preview-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 15; }
+    .cc-banner-box { z-index: 12; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28); font-size: 12.5px; line-height: 1.48; }
+    .cc-pos-bottom-bar { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0 !important; border-left: none !important; border-right: none !important; border-bottom: none !important; padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .cc-pos-bottom-left { position: absolute; left: 16px; bottom: 16px; max-width: 390px; padding: 16px 18px; }
+    .cc-pos-bottom-right { position: absolute; right: 16px; bottom: 16px; max-width: 390px; padding: 16px 18px; }
+    .cc-pos-center-modal { max-width: 440px; width: 100%; padding: 20px 22px; }
+    .cc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .cc-pos-bottom-bar .cc-actions { margin-top: 0; flex-shrink: 0; }
+    .cc-btn { border: none; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .cc-reopen-pill { position: absolute; left: 16px; bottom: 16px; padding: 7px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.22); z-index: 12; }
+    .cc-prefs-panel { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.25); display: flex; flex-direction: column; gap: 8px; }
+    .cc-pref-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 19px; }
+    .modal-card p { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0 0 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="cta-bar">
+    <span>Interactive Demo — Replace $15–$39/mo Cookie &amp; Legal SaaS with a single offline HTML tool</span>
+    <a class="cta-btn" href="https://jjb816.gumroad.com/l/consentcraft-studio" target="_blank" rel="noopener">Unlock Full Offline Kit ($9) &rarr;</a>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">CC</div>
+        <span>ConsentCraft Studio</span>
+        <span class="brand-badge">Live Preview Demo</span>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-tab="banner" onclick="switchWorkspaceTab('banner')">1. Cookie Banner &amp; GCM v2</button>
+        <button class="mode-tab" data-tab="legal" onclick="switchWorkspaceTab('legal')">2. Privacy &amp; Terms Builder</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" onclick="openUpgradeModal('JSON Backup &amp; Restore')">Save JSON</button>
+        <button class="btn btn-emerald" onclick="openUpgradeModal('One-Click Static Bundle (.zip)')">Download All (.zip)</button>
+      </div>
+    </header>
+
+    <div id="workspace-banner" class="workspace">
+      <aside class="sidebar">
+        <div class="section-card">
+          <div class="section-title">
+            <span>Theme Presets</span>
+            <button class="btn btn-sm" onclick="resetBannerDefaults()">Reset</button>
+          </div>
+          <div class="theme-grid" id="themeGrid"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>Layout &amp; Colors</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Position</label>
+              <select id="bLayout" onchange="updateBannerField('layout', this.value)">
+                <option value="bottom-bar">Bottom Bar</option>
+                <option value="bottom-left">Floating Left</option>
+                <option value="bottom-right">Floating Right</option>
+                <option value="center-modal">Center Modal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Corner Style</label>
+              <select id="bRadius" onchange="updateBannerField('radius', this.value)">
+                <option value="0px">Sharp (0px)</option>
+                <option value="12px">Rounded (12px)</option>
+                <option value="20px">Soft Pill (20px)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Surface</label>
+              <div class="color-row"><input type="color" id="bBg" oninput="updateBannerField('bg', this.value)" /><span id="bBgHex">#111827</span></div>
+            </div>
+            <div class="field">
+              <label>Text</label>
+              <div class="color-row"><input type="color" id="bText" oninput="updateBannerField('text', this.value)" /><span id="bTextHex">#f8fafc</span></div>
+            </div>
+            <div class="field">
+              <label>Accent</label>
+              <div class="color-row"><input type="color" id="bAccent" oninput="updateBannerField('accent', this.value)" /><span id="bAccentHex">#6366f1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>Banner Copy</span></div>
+          <div class="field"><label>Headline</label><input type="text" id="bTitle" oninput="updateBannerField('title', this.value)" /></div>
+          <div class="field"><label>Message</label><textarea id="bDesc" oninput="updateBannerField('desc', this.value)"></textarea></div>
+          <div class="grid-3">
+            <div class="field"><label>Accept</label><input type="text" id="bAccept" oninput="updateBannerField('acceptText', this.value)" /></div>
+            <div class="field"><label>Reject</label><input type="text" id="bReject" oninput="updateBannerField('rejectText', this.value)" /></div>
+            <div class="field"><label>Customize</label><input type="text" id="bCustom" oninput="updateBannerField('customizeText', this.value)" /></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>GDPR / CCPA &amp; Google Consent v2</span></div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>Google Consent Mode v2</strong><span>Default denied + automatic update hooks</span></div>
+            <label class="switch"><input type="checkbox" id="bGcmEnabled" onchange="updateBannerField('gcmEnabled', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>Equal-Prominence Reject</strong><span>EU GDPR / CNIL compliant button</span></div>
+            <label class="switch"><input type="checkbox" id="bEqualReject" onchange="updateBannerField('equalReject', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>CCPA "Do Not Sell / Share"</strong><span>California opt-out link</span></div>
+            <label class="switch"><input type="checkbox" id="bCcpaLink" onchange="updateBannerField('ccpaLink', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>Floating Reopen Pill</strong><span>Reopen cookie settings anytime</span></div>
+            <label class="switch"><input type="checkbox" id="bReopenPill" onchange="updateBannerField('reopenPill', this.checked)" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </aside>
+
+      <main class="stage-area">
+        <div class="stage-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="pill-group">
+              <button class="pill-btn active" id="vpDesktop" onclick="setViewport('desktop')">Desktop</button>
+              <button class="pill-btn" id="vpMobile" onclick="setViewport('mobile')">Mobile</button>
+            </div>
+            <div class="pill-group">
+              <button class="pill-btn active" id="hostLight" onclick="setHostTheme('light')">Light Host</button>
+              <button class="pill-btn" id="hostDark" onclick="setHostTheme('dark')">Dark Host</button>
+            </div>
+            <button class="btn btn-sm" onclick="resetSimConsent()">Reset Visitor</button>
+            <button class="btn btn-sm" onclick="toggleSimPrefs()">Toggle Preferences</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-sm btn-primary" onclick="openUpgradeModal('Zero-Dependency Cookie Banner + GCM v2 Snippet')">Copy Banner Snippet ($9)</button>
+            <button class="btn btn-sm" onclick="openUpgradeModal('HTML Snippet Export')">Download HTML</button>
+          </div>
+        </div>
+
+        <div class="preview-wrapper">
+          <div id="browserFrame" class="browser-frame">
+            <div class="browser-chrome">
+              <div class="traffic-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+              <div class="url-bar" id="simUrlBar">https://acme-saas.com</div>
+              <div style="font-size:11px;color:#64748b;">Interactive Preview</div>
+            </div>
+            <div id="simSite" class="sim-site">
+              <div class="sim-nav">
+                <span id="simSiteName">Acme SaaS</span>
+                <div class="sim-nav-links"><span>Features</span><span>Pricing</span><span>Docs</span></div>
+              </div>
+              <div class="sim-hero">
+                <div class="sim-hero-pill">Live Visitor Simulation</div>
+                <h2>Test your consent banner before deploying</h2>
+                <p>Click Accept, Reject, or Customize inside the preview below to watch Google Consent Mode v2 signals update live.</p>
+              </div>
+              <div class="sim-cards"><div class="sim-card-skel"></div><div class="sim-card-skel"></div><div class="sim-card-skel"></div></div>
+              <div id="simBannerMount"></div>
+            </div>
+          </div>
+
+          <div class="inspector-bar">
+            <div style="font-weight:700;font-size:12px;color:#cbd5e1;">Live Google Consent Mode v2 Signals:</div>
+            <div class="gcm-pills" id="gcmPills"></div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span style="font-weight:700;">Embeddable Output Preview (Full ~5 KB snippet unlocked in $9 Kit)</span>
+              <button class="btn btn-sm btn-primary" onclick="openUpgradeModal('Copy Full Snippet')">Unlock Full Code ($9)</button>
+            </div>
+            <pre class="code-pre">&lt;!-- Google Consent Mode v2 Default (Included in Full Offline Kit) --&gt;
+&lt;script&gt;
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { 'ad_storage': 'denied', 'ad_user_data': 'denied', 'ad_personalization': 'denied', 'analytics_storage': 'denied' });
+  /* Full zero-dependency ConsentCraft banner &amp; script blocker unlocked in $9 download */
+&lt;/script&gt;</pre>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="workspace-legal" class="workspace hidden">
+      <aside class="sidebar">
+        <div class="section-card">
+          <div class="section-title"><span>Business &amp; Site Identity</span></div>
+          <div class="field"><label>Company / Product Name</label><input type="text" id="lCompany" oninput="updateLegalField('company', this.value)" /></div>
+          <div class="grid-2">
+            <div class="field"><label>Website URL</label><input type="url" id="lUrl" oninput="updateLegalField('url', this.value)" /></div>
+            <div class="field"><label>Privacy Email</label><input type="email" id="lEmail" oninput="updateLegalField('email', this.value)" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Jurisdiction</label><input type="text" id="lJurisdiction" oninput="updateLegalField('jurisdiction', this.value)" /></div>
+            <div class="field"><label>Effective Date</label><input type="date" id="lDate" oninput="updateLegalField('effectiveDate', this.value)" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Refund Policy</label>
+              <select id="lRefund" onchange="updateLegalField('refundPolicy', this.value)">
+                <option value="14-day">14-Day Money-Back</option>
+                <option value="30-day">30-Day Money-Back</option>
+                <option value="digital-final">Digital — All Sales Final</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Minimum Age</label>
+              <select id="lMinAge" onchange="updateLegalField('minAge', this.value)">
+                <option value="13">13+ (COPPA)</option>
+                <option value="16">16+ (GDPR)</option>
+                <option value="18">18+ (B2B)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>Payments &amp; Infrastructure Stack</span></div>
+          <div class="chip-wrap" id="stackPayments"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>Analytics, Email &amp; Ads</span></div>
+          <div class="chip-wrap" id="stackAnalytics"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>Compliance Clauses</span></div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>GDPR (EU / UK Data Rights)</strong><span>Access, erasure &amp; portability</span></div>
+            <label class="switch"><input type="checkbox" id="lGdpr" onchange="updateLegalField('gdpr', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>CCPA / CPRA (California)</strong><span>Right to know, delete &amp; opt-out</span></div>
+            <label class="switch"><input type="checkbox" id="lCcpa" onchange="updateLegalField('ccpa', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><strong>AI / Automated Output Clause</strong><span>Clarifies AI-assisted outputs</span></div>
+            <label class="switch"><input type="checkbox" id="lAiClause" onchange="updateLegalField('aiClause', this.checked)" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </aside>
+
+      <main class="stage-area">
+        <div class="stage-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="pill-group">
+              <button class="pill-btn active" id="docPrivacyBtn" onclick="setLegalDoc('privacy')">Privacy Policy</button>
+              <button class="pill-btn" id="docTermsBtn" onclick="setLegalDoc('terms')">Terms of Service</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-sm" onclick="openUpgradeModal('Markdown Export (.md)')">Copy / Download Markdown ($9)</button>
+            <button class="btn btn-sm btn-primary" onclick="openUpgradeModal('Standalone Styled HTML Export')">Download .html ($9)</button>
+          </div>
+        </div>
+        <div class="preview-wrapper" id="legalPreviewContainer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="upgradeModal" class="modal-overlay" onclick="if(event.target===this)closeUpgradeModal()">
+    <div class="modal-card">
+      <h3>Unlock Full Exports — $9 One-Time</h3>
+      <p id="upgradeDesc">Get the offline ConsentCraft Studio HTML tool to export unlimited Cookie Banners, Google Consent Mode v2 snippets, and clean Privacy/Terms HTML &amp; Markdown files with commercial rights.</p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeUpgradeModal()">Keep Testing Demo</button>
+        <a class="cta-btn" style="padding:9px 18px;font-size:13px;" href="https://jjb816.gumroad.com/l/consentcraft-studio" target="_blank" rel="noopener">Get ConsentCraft Studio ($9) &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BANNER_THEMES = [
+      { id: 'midnight', name: 'Midnight SaaS', bg: '#111827', text: '#f8fafc', accent: '#6366f1', radius: '12px' },
+      { id: 'light', name: 'Clean Light', bg: '#ffffff', text: '#0f172a', accent: '#2563eb', radius: '12px' },
+      { id: 'emerald', name: 'Emerald Trust', bg: '#062c24', text: '#ecfdf5', accent: '#10b981', radius: '12px' },
+      { id: 'editorial', name: 'Warm Editorial', bg: '#faf6f0', text: '#241d17', accent: '#d95d39', radius: '12px' },
+      { id: 'brutalist', name: 'Brutalist Mono', bg: '#000000', text: '#ffffff', accent: '#facc15', radius: '0px' },
+      { id: 'indigo', name: 'Indigo Studio', bg: '#1e1b4b', text: '#eef2ff', accent: '#38bdf8', radius: '20px' }
+    ];
+
+    const STACK_ITEMS = {
+      payments: [
+        { id: 'stripe', label: 'Stripe' },
+        { id: 'gumroad', label: 'Gumroad' },
+        { id: 'paddle', label: 'Paddle' },
+        { id: 'lemonsqueezy', label: 'Lemon Squeezy' },
+        { id: 'cloudflare', label: 'Cloudflare' },
+        { id: 'vercel', label: 'Vercel / Netlify' },
+        { id: 'githubpages', label: 'GitHub Pages' },
+        { id: 'supabase', label: 'Supabase / Auth' }
+      ],
+      analytics: [
+        { id: 'ga4', label: 'Google Analytics 4' },
+        { id: 'plausible', label: 'Plausible / Fathom' },
+        { id: 'posthog', label: 'PostHog' },
+        { id: 'resend', label: 'Resend / Postmark' },
+        { id: 'convertkit', label: 'ConvertKit / Mailchimp' },
+        { id: 'metapixel', label: 'Meta Pixel' },
+        { id: 'googleads', label: 'Google Ads' }
+      ]
+    };
+
+    let state = {
+      tab: 'banner',
+      viewport: 'desktop',
+      hostTheme: 'light',
+      legalDoc: 'privacy',
+      banner: {
+        themeId: 'midnight', layout: 'bottom-right', radius: '12px', bg: '#111827', text: '#f8fafc', accent: '#6366f1',
+        title: 'We value your privacy',
+        desc: 'We use essential cookies to keep this site running and optional analytics cookies to improve your experience.',
+        acceptText: 'Accept All', rejectText: 'Reject All', customizeText: 'Customize',
+        gcmEnabled: true, equalReject: true, ccpaLink: true, reopenPill: true
+      },
+      legal: {
+        company: 'Acme SaaS', url: 'https://acme-saas.com', email: 'privacy@acme-saas.com',
+        jurisdiction: 'State of Delaware, USA', effectiveDate: new Date().toISOString().slice(0, 10),
+        refundPolicy: '14-day', minAge: '13', gdpr: true, ccpa: true, aiClause: false,
+        stack: ['stripe', 'cloudflare', 'vercel', 'ga4', 'resend']
+      }
+    };
+    let simState = { decided: false, showPrefs: false, analytics: false, marketing: false, functional: false };
+
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function openUpgradeModal(feature) {
+      document.getElementById('upgradeDesc').textContent = `${feature} is unlocked in the $9 offline ConsentCraft Studio kit — zero subscriptions, works 100% locally, unlimited sites.`;
+      document.getElementById('upgradeModal').classList.add('open');
+    }
+    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.remove('open'); }
+    function switchWorkspaceTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('workspace-banner').classList.toggle('hidden', tab !== 'banner');
+      document.getElementById('workspace-legal').classList.toggle('hidden', tab !== 'legal');
+      if (tab === 'legal') renderLegalPreview();
+    }
+    function initControls() {
+      document.getElementById('themeGrid').innerHTML = BANNER_THEMES.map(t => `
+        <button class="theme-chip ${state.banner.themeId === t.id ? 'active' : ''}" onclick="applyBannerTheme('${t.id}')">
+          <span class="swatch-dot" style="background:linear-gradient(135deg, ${t.bg} 55%, ${t.accent} 55%)"></span><span>${t.name}</span>
+        </button>`).join('');
+      const b = state.banner;
+      document.getElementById('bLayout').value = b.layout;
+      document.getElementById('bRadius').value = b.radius;
+      document.getElementById('bBg').value = b.bg; document.getElementById('bBgHex').textContent = b.bg;
+      document.getElementById('bText').value = b.text; document.getElementById('bTextHex').textContent = b.text;
+      document.getElementById('bAccent').value = b.accent; document.getElementById('bAccentHex').textContent = b.accent;
+      document.getElementById('bTitle').value = b.title; document.getElementById('bDesc').value = b.desc;
+      document.getElementById('bAccept').value = b.acceptText; document.getElementById('bReject').value = b.rejectText;
+      document.getElementById('bCustom').value = b.customizeText;
+      document.getElementById('bGcmEnabled').checked = b.gcmEnabled;
+      document.getElementById('bEqualReject').checked = b.equalReject;
+      document.getElementById('bCcpaLink').checked = b.ccpaLink;
+      document.getElementById('bReopenPill').checked = b.reopenPill;
+
+      const l = state.legal;
+      document.getElementById('lCompany').value = l.company; document.getElementById('lUrl').value = l.url;
+      document.getElementById('lEmail').value = l.email; document.getElementById('lJurisdiction').value = l.jurisdiction;
+      document.getElementById('lDate').value = l.effectiveDate; document.getElementById('lRefund').value = l.refundPolicy;
+      document.getElementById('lMinAge').value = l.minAge; document.getElementById('lGdpr').checked = l.gdpr;
+      document.getElementById('lCcpa').checked = l.ccpa; document.getElementById('lAiClause').checked = l.aiClause;
+      renderStackChips();
+      renderBannerPreview();
+      renderLegalPreview();
+    }
+    function renderStackChips() {
+      const renderGroup = (id, list) => {
+        document.getElementById(id).innerHTML = list.map(item =>
+          `<button class="stack-chip ${state.legal.stack.includes(item.id) ? 'active' : ''}" onclick="toggleStackItem('${item.id}')">${item.label}</button>`
+        ).join('');
+      };
+      renderGroup('stackPayments', STACK_ITEMS.payments);
+      renderGroup('stackAnalytics', STACK_ITEMS.analytics);
+    }
+    function toggleStackItem(id) {
+      const idx = state.legal.stack.indexOf(id);
+      if (idx >= 0) state.legal.stack.splice(idx, 1); else state.legal.stack.push(id);
+      renderStackChips(); renderLegalPreview();
+    }
+    function applyBannerTheme(id) {
+      const t = BANNER_THEMES.find(x => x.id === id);
+      if (!t) return;
+      state.banner.themeId = t.id; state.banner.bg = t.bg; state.banner.text = t.text; state.banner.accent = t.accent; state.banner.radius = t.radius;
+      initControls();
+    }
+    function resetBannerDefaults() { applyBannerTheme('midnight'); simState = { decided: false, showPrefs: false, analytics: false, marketing: false, functional: false }; renderBannerPreview(); }
+    function updateBannerField(k, v) {
+      state.banner[k] = v;
+      if (k === 'bg') document.getElementById('bBgHex').textContent = v;
+      if (k === 'text') document.getElementById('bTextHex').textContent = v;
+      if (k === 'accent') document.getElementById('bAccentHex').textContent = v;
+      renderBannerPreview();
+    }
+    function updateLegalField(k, v) { state.legal[k] = v; renderLegalPreview(); if (k === 'company' || k === 'url') renderBannerPreview(); }
+    function setViewport(vp) {
+      document.getElementById('vpDesktop').classList.toggle('active', vp === 'desktop');
+      document.getElementById('vpMobile').classList.toggle('active', vp === 'mobile');
+      document.getElementById('browserFrame').classList.toggle('mobile', vp === 'mobile');
+    }
+    function setHostTheme(mode) {
+      document.getElementById('hostLight').classList.toggle('active', mode === 'light');
+      document.getElementById('hostDark').classList.toggle('active', mode === 'dark');
+      document.getElementById('simSite').classList.toggle('dark-host', mode === 'dark');
+    }
+    function resetSimConsent() { simState = { decided: false, showPrefs: false, analytics: false, marketing: false, functional: false }; renderBannerPreview(); }
+    function toggleSimPrefs() { simState.decided = false; simState.showPrefs = !simState.showPrefs; renderBannerPreview(); }
+    function simAcceptAll() { simState = { decided: true, showPrefs: false, analytics: true, marketing: true, functional: true }; renderBannerPreview(); }
+    function simRejectAll() { simState = { decided: true, showPrefs: false, analytics: false, marketing: false, functional: false }; renderBannerPreview(); }
+    function simSavePrefs() { simState.decided = true; simState.showPrefs = false; renderBannerPreview(); }
+    function getContrastInk(hex) {
+      const c = (hex || '#6366f1').replace('#', '');
+      const r = parseInt(c.slice(0, 2), 16) || 0, g = parseInt(c.slice(2, 4), 16) || 0, b = parseInt(c.slice(4, 6), 16) || 0;
+      return ((r * 299 + g * 587 + b * 114) / 1000) >= 145 ? '#0f172a' : '#ffffff';
+    }
+    function renderBannerPreview() {
+      const b = state.banner, l = state.legal;
+      document.getElementById('simUrlBar').textContent = l.url || 'https://acme-saas.com';
+      document.getElementById('simSiteName').textContent = l.company || 'Acme SaaS';
+      const mount = document.getElementById('simBannerMount');
+      const accentInk = getContrastInk(b.accent);
+      const secBg = getContrastInk(b.bg) === '#ffffff' ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)';
+      const borderCol = getContrastInk(b.bg) === '#ffffff' ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.14)';
+      const btnRadius = b.radius === '0px' ? '0px' : (b.radius === '20px' ? '999px' : '8px');
+      if (simState.decided) {
+        mount.innerHTML = b.reopenPill ? `<button class="cc-reopen-pill" onclick="resetSimConsent()" style="background:${b.bg};color:${b.text};border:1px solid ${borderCol};border-radius:${btnRadius};">&#x1F36A; Cookie Settings</button>` : '';
+      } else {
+        const rejectStyle = b.equalReject ? `background:${secBg};color:${b.text};border:1px solid ${borderCol};` : `background:transparent;color:${b.text};opacity:0.78;text-decoration:underline;padding:8px 6px;`;
+        const prefsHtml = simState.showPrefs ? `
+          <div class="cc-prefs-panel">
+            <div class="cc-pref-item"><span><strong>Strictly Necessary</strong> (Always Active)</span><input type="checkbox" checked disabled /></div>
+            <div class="cc-pref-item"><span><strong>Analytics</strong> (analytics_storage)</span><input type="checkbox" ${simState.analytics ? 'checked' : ''} onchange="simState.analytics=this.checked;renderGcmInspector()" /></div>
+            <div class="cc-pref-item"><span><strong>Marketing &amp; Ads</strong> (ad_storage)</span><input type="checkbox" ${simState.marketing ? 'checked' : ''} onchange="simState.marketing=this.checked;renderGcmInspector()" /></div>
+            <div class="cc-pref-item"><span><strong>Functional</strong></span><input type="checkbox" ${simState.functional ? 'checked' : ''} onchange="simState.functional=this.checked;renderGcmInspector()" /></div>
+          </div>` : '';
+        const ccpaHtml = b.ccpaLink ? `<a href="#ccpa" onclick="event.preventDefault();simRejectAll();" style="color:${b.text};opacity:0.78;font-size:11px;margin-left:auto;text-decoration:underline;">Do Not Sell or Share</a>` : '';
+        const boxHtml = `
+          <div class="cc-banner-box cc-pos-${b.layout}" style="background:${b.bg};color:${b.text};border:1px solid ${borderCol};border-radius:${b.radius};">
+            <div style="flex:1;min-width:220px;">
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">${escHtml(b.title)}</div>
+              <div style="opacity:0.86;font-size:12px;">${escHtml(b.desc)} <a href="#privacy" onclick="event.preventDefault();switchWorkspaceTab('legal')" style="color:${b.accent};text-decoration:underline;">Privacy Policy</a></div>
+              ${prefsHtml}
+            </div>
+            <div class="cc-actions">
+              <button class="cc-btn" onclick="simRejectAll()" style="${rejectStyle}border-radius:${btnRadius};">${escHtml(b.rejectText)}</button>
+              ${simState.showPrefs
+                ? `<button class="cc-btn" onclick="simSavePrefs()" style="background:${b.accent};color:${accentInk};border-radius:${btnRadius};">Save Preferences</button>`
+                : `<button class="cc-btn" onclick="simState.showPrefs=true;renderBannerPreview();" style="background:${secBg};color:${b.text};border:1px solid ${borderCol};border-radius:${btnRadius};">${escHtml(b.customizeText)}</button>`}
+              <button class="cc-btn" onclick="simAcceptAll()" style="background:${b.accent};color:${accentInk};border-radius:${btnRadius};">${escHtml(b.acceptText)}</button>
+              ${ccpaHtml}
+            </div>
+          </div>`;
+        mount.innerHTML = b.layout === 'center-modal' ? `<div class="cc-preview-backdrop">${boxHtml}</div>` : boxHtml;
+      }
+      renderGcmInspector();
+    }
+    function renderGcmInspector() {
+      const b = state.banner, el = document.getElementById('gcmPills');
+      if (!b.gcmEnabled) { el.innerHTML = `<span class="gcm-pill">Google Consent Mode v2 disabled</span>`; return; }
+      const ad = simState.decided ? (simState.marketing ? 'granted' : 'denied') : 'denied';
+      const an = simState.decided ? (simState.analytics ? 'granted' : 'denied') : 'denied';
+      const fn = simState.decided ? (simState.functional ? 'granted' : 'denied') : 'denied';
+      el.innerHTML = [['ad_storage', ad], ['ad_user_data', ad], ['ad_personalization', ad], ['analytics_storage', an], ['functionality_storage', fn]]
+        .map(([k, v]) => `<span class="gcm-pill ${v}">${k}: <strong>${v}</strong></span>`).join('');
+    }
+    function setLegalDoc(doc) {
+      state.legalDoc = doc;
+      document.getElementById('docPrivacyBtn').classList.toggle('active', doc === 'privacy');
+      document.getElementById('docTermsBtn').classList.toggle('active', doc === 'terms');
+      renderLegalPreview();
+    }
+    function renderLegalPreview() {
+      const l = state.legal, has = id => l.stack.includes(id);
+      const isPrivacy = state.legalDoc === 'privacy';
+      const title = isPrivacy ? 'Privacy Policy' : 'Terms of Service';
+      const thirdParties = [];
+      if (has('stripe')) thirdParties.push('Stripe (payment processing & fraud prevention)');
+      if (has('gumroad')) thirdParties.push('Gumroad (digital storefront & checkout)');
+      if (has('paddle')) thirdParties.push('Paddle (merchant of record)');
+      if (has('lemonsqueezy')) thirdParties.push('Lemon Squeezy (checkout & tax handling)');
+      if (has('cloudflare')) thirdParties.push('Cloudflare (CDN & security)');
+      if (has('vercel')) thirdParties.push('Vercel / Netlify (hosting)');
+      if (has('githubpages')) thirdParties.push('GitHub Pages (static hosting)');
+      if (has('supabase')) thirdParties.push('Supabase (database & auth)');
+      if (has('ga4')) thirdParties.push('Google Analytics 4 (Consent Mode v2 governed)');
+      if (has('plausible')) thirdParties.push('Plausible / Fathom (cookieless analytics)');
+      if (has('posthog')) thirdParties.push('PostHog (product analytics)');
+      if (has('resend')) thirdParties.push('Resend / Postmark (transactional email)');
+      if (has('convertkit')) thirdParties.push('ConvertKit / Mailchimp (newsletters)');
+      if (has('metapixel')) thirdParties.push('Meta Pixel (opt-in attribution)');
+      if (has('googleads')) thirdParties.push('Google Ads (opt-in ad_storage)');
+
+      let sections;
+      if (isPrivacy) {
+        sections = [
+          { h: '1. Overview & Data Controller', p: [`This Privacy Policy explains how ${l.company} collects and protects data when you use ${l.url}. Contact: ${l.email}.`] },
+          { h: '2. Third-Party Stack & Subprocessors', p: [thirdParties.length ? 'Vetted service providers used to operate this site:' : 'We minimize third-party data sharing.'], ul: thirdParties },
+          { h: '3. Cookies & Consent Mode v2', p: ['Optional analytics and marketing scripts remain blocked until explicit consent via our cookie banner.'] }
+        ];
+        if (l.gdpr) sections.push({ h: '4. European & UK Rights (GDPR)', p: ['EEA/UK residents may request access, correction, erasure, or portability of personal data at any time.'] });
+        if (l.ccpa) sections.push({ h: `${sections.length + 1}. California Rights (CCPA / CPRA)`, p: [`We do not sell personal information. California residents may opt out of sharing via the "Do Not Sell or Share" link or ${l.email}.`] });
+      } else {
+        const refundMap = { '14-day': '14-day money-back guarantee.', '30-day': '30-day money-back guarantee.', 'digital-final': 'Digital downloads are final sale except where required by law.' };
+        sections = [
+          { h: '1. Acceptance & Eligibility', p: [`By using ${l.url} (${l.company}), you agree to these Terms and confirm you are at least ${l.minAge} years old.`] },
+          { h: '2. License & Refund Policy', p: ['Purchases grant a commercial use license for your own or client projects.', refundMap[l.refundPolicy] || refundMap['14-day']] },
+          ...(l.aiClause ? [{ h: '3. AI & Automated Features', p: ['Automated outputs are productivity aids and should be reviewed before production deployment.'] }] : []),
+          { h: `${l.aiClause ? 4 : 3}. Governing Law`, p: [`Governed by the laws of ${l.jurisdiction}. Contact: ${l.email}.`] }
+        ];
+      }
+
+      document.getElementById('legalPreviewContainer').innerHTML = `
+        <article class="legal-sheet">
+          <h1>${escHtml(title)}</h1>
+          <div class="legal-meta"><strong>${escHtml(l.company)}</strong> &bull; ${escHtml(l.url)} &bull; Effective ${escHtml(l.effectiveDate)}</div>
+          ${sections.map(s => `<h2>${escHtml(s.h)}</h2>${s.p.map(x => `<p>${escHtml(x)}</p>`).join('')}${s.ul && s.ul.length ? `<ul>${s.ul.map(u => `<li>${escHtml(u)}</li>`).join('')}</ul>` : ''}`).join('')}
+        </article>`;
+    }
+
+    initControls();
+  </script>
+</body>
+</html>
